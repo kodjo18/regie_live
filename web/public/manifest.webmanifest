@@ -1,0 +1,2 @@
+{ "name": "Régie Live", "short_name": "Régie Live", "lang": "fr", "start_url": "/", "display": "standalone",
+  "background_color": "#EDF2F6", "theme_color": "#0B5C8E", "icons": [{ "src": "/icone.svg", "sizes": "any", "type": "image/svg+xml" }] }

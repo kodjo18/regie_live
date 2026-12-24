@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Régie Live</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+body{margin:0}
+@media (min-width:901px){.menu-principal button{white-space:nowrap}}
+@media (max-width:900px){
+.menu-principal{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid #C9D5DF;padding:6px 8px;gap:4px!important}
+.menu-principal button{flex:1 1 0!important;flex-direction:column;gap:3px!important;font-size:15px!important;line-height:1.15;min-height:60px!important;padding:4px 2px!important}
+.zone-principale{padding-bottom:116px!important}
+.bouton-plus{bottom:88px!important;right:14px!important;flex-direction:column;justify-content:center;gap:2px!important;width:86px;height:86px;padding:0 6px!important;border-radius:26px!important;font-size:15px!important;line-height:1.1}
+}
+button,input,select,textarea{font-family:inherit}
+.choix-image:focus-within{outline:4px solid #F2A900;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #F2A900;outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{ refRacine }}" style="min-height: 100vh; box-sizing: border-box; background: #EDF2F6; color: #14283A; font-family: 'Atkinson Hyperlegible', Verdana, sans-serif; font-size: 18px; line-height: 1.45">
+
+<sc-if value="{{ estConnexion }}" hint-placeholder-val="{{ false }}">
+<main style="max-width: 440px; margin: 0 auto; padding: 56px 20px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.15">Régie Live</h1>
+<p style="margin: 0">Connectez-vous pour piloter le live de l'église.</p>
+</div>
+<form onSubmit="{{ connecter }}" style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Identifiant
+<input type="text" autocomplete="username" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 16px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Mot de passe
+<input type="{{ typeMdp }}" autocomplete="current-password" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 16px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<button type="button" onClick="{{ voirMdp }}" style="align-self: flex-start; min-height: 44px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; text-decoration: underline; padding: 0; cursor: pointer">{{ texteMdp }}</button>
+<button type="submit" style="min-height: 60px; border: 0; border-radius: 12px; background: #0B5C8E; color: #FFFFFF; font-size: 20px; font-weight: 700; cursor: pointer">Se connecter</button>
+</form>
+<p style="margin: 0; color: #43586A">Mot de passe oublié ? Demandez au responsable de la régie.</p>
+</main>
+</sc-if>
+
+<sc-if value="{{ estApp }}" hint-placeholder-val="{{ true }}">
+<div>
+<header style="background: #FFFFFF; border-bottom: 1px solid #C9D5DF">
+<div style="max-width: 1040px; margin: 0 auto; padding: 12px 20px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px">
+<strong style="font-size: 22px; flex: 1 0 auto">Régie Live</strong>
+<nav class="menu-principal" aria-label="Menu principal" style="display: flex; gap: 6px; flex: 1 1 440px">
+<sc-for list="{{ menu }}" as="m" hint-placeholder-count="3">
+<button type="button" onClick="{{ m.aller }}" aria-current="{{ m.courant }}" style="flex: 1 1 auto; min-height: 52px; border: 0; border-radius: 10px; padding: 0 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 700; cursor: pointer; background: {{ m.bg }}; color: {{ m.fg }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none"><path d="{{ m.icone }}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>{{ m.nom }}</span></button>
+</sc-for>
+</nav>
+<button type="button" onClick="{{ deconnecter }}" style="min-height: 44px; border: 0; background: transparent; color: #0B5C8E; font-size: 16px; text-decoration: underline; cursor: pointer; padding: 0">Se déconnecter</button>
+</div>
+</header>
+
+<main class="zone-principale" style="max-width: 1040px; margin: 0 auto; padding: 24px 20px 48px; box-sizing: border-box">
+
+<sc-if value="{{ aMessage }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #DDF0E4; color: #124A2B; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; font-weight: 700">{{ message }}</div>
+</sc-if>
+
+<sc-if value="{{ retourLive }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ allerAccueil }}" style="width: 100%; min-height: 56px; border: 0; border-radius: 12px; background: #A61B1B; color: #FFFFFF; font-size: 18px; font-weight: 700; margin-bottom: 20px; cursor: pointer">Un live est en cours. Revenir au live</button>
+</sc-if>
+
+<sc-if value="{{ estAccueil }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<sc-if value="{{ auRepos }}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{ pcAbsent }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background: #FFF0D1; color: #533600; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<strong style="font-size: 22px; line-height: 1.25">L'ordinateur de la chapelle ne répond pas</strong>
+<span>Le live ne peut pas démarrer pour le moment. Demandez à une personne sur place de :</span>
+<ol style="margin: 0; padding-left: 24px"><li>vérifier que l'ordinateur est allumé ;</li><li>vérifier qu'il est relié à internet ;</li><li>ouvrir le logiciel vMix.</li></ol>
+<span>Cette page se mettra à jour toute seule.</span>
+</div>
+</sc-if>
+<sc-if value="{{ aProchain }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ prochain.aAffiche }}" hint-placeholder-val="{{ false }}">
+<div style="aspect-ratio: 16 / 9; background: #14283A; border-radius: 12px; overflow: hidden; width: 100%; max-width: 240px"><img src="{{ prochain.affiche }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ prochain.ajuste }}"></div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 700; color: #43586A">Prochain live</span>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15; text-wrap: balance">{{ prochain.titre }}</h1>
+<span style="font-size: 20px">{{ prochain.quand }}</span>
+</div>
+<p style="margin: 0">Il démarrera <strong>tout seul</strong> à l'heure prévue. {{ prochain.resume }}</p>
+<sc-if value="{{ aPreparerTt }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFF0D1; color: #533600; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px"><span><strong>TikTok : une action à faire.</strong> Il manque les codes de ce live.</span><button type="button" onClick="{{ preparerTt }}" style="min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Préparer TikTok</button></div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<button type="button" onClick="{{ demanderDepart }}" disabled="{{ pcAbsent }}" style="min-height: 76px; border: 0; border-radius: 14px; background: {{ fondDepart }}; color: {{ texteDepart }}; font-size: 24px; font-weight: 700; cursor: pointer">Démarrer le live maintenant</button>
+<button type="button" onClick="{{ prochain.modifier }}" style="min-height: 56px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Modifier ce live</button>
+<sc-if value="{{ plusieurs }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ voirListe }}" style="align-self: center; color: #0B5C8E; min-height: 48px; border: 0; background: transparent; font-size: 18px; text-decoration: underline; cursor: pointer; padding: 0">{{ texteVoirListe }}</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ aucunLive }}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15">Aucun live prévu</h1>
+<p style="margin: 0">Préparez un live pour le lancer tout de suite ou le programmer.</p>
+<button type="button" onClick="{{ nouveau }}" style="min-height: 68px; border: 0; border-radius: 14px; background: #0B5C8E; color: #FFFFFF; font-size: 22px; font-weight: 700; cursor: pointer">Préparer un live</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ enCours }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border-radius: 16px; overflow: hidden">
+<div role="status" style="background: {{ bandeau.bg }}; color: #FFFFFF; padding: 22px 24px; display: flex; flex-direction: column; gap: 4px">
+<strong style="font-size: 32px; line-height: 1.15">{{ bandeau.titre }}</strong>
+<span style="font-size: 19px">{{ bandeau.texte }}</span>
+</div>
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 22px">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2">{{ actif.titre }}</h1>
+<sc-if value="{{ aCoupure }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="background: #FFF0D1; color: #533600; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px"><span><strong>{{ nomCoupe }} s'est arrêté.</strong> Le live continue ailleurs.</span><button type="button" onClick="{{ relancer }}" style="min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Relancer {{ nomCoupe }}</button></div>
+</sc-if>
+<sc-if value="{{ aLancerTt }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #FFF0D1; color: #533600; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px"><span><strong>À faire maintenant :</strong> ouvrez TikTok et lancez le live. TikTok ne permet pas de le faire d'ici.</span><button type="button" onClick="{{ ttLance }}" style="min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">C'est fait</button></div>
+</sc-if>
+<sc-if value="{{ phaseIntro }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap"><strong>{{ actif.video }}</strong><span>Reste {{ reste }}</span></div>
+<div role="progressbar" aria-label="Avancement de la vidéo" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" style="height: 16px; border-radius: 8px; background: #D3DEE7; overflow: hidden"><div style="height: 100%; width: {{ pctCss }}; background: #0B5C8E"></div></div>
+</div>
+<button type="button" onClick="{{ passer }}" style="min-height: 60px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer; padding: 8px 14px">Passer à la chapelle maintenant</button>
+</sc-if>
+<sc-if value="{{ phaseLive }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="color: #43586A">Durée du live</span><span style="font-size: 44px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums">{{ duree }}</span></div>
+</sc-if>
+<button type="button" onClick="{{ demanderArret }}" style="min-height: 68px; border: 3px solid #A61B1B; border-radius: 14px; background: #FFFFFF; color: #A61B1B; font-size: 22px; font-weight: 700; cursor: pointer">Arrêter le live</button>
+<sc-if value="{{ phaseIntro }}" hint-placeholder-val="{{ false }}">
+<div style="background: #EDF2F6; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+<strong>À la fin de la vidéo, automatiquement :</strong>
+<span>l'image passe sur « {{ actif.cam }} » ;</span>
+<span>le son de la chapelle revient.</span>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</section>
+
+<aside style="flex: 1 1 300px; min-width: 0; background: #FFFFFF; border-radius: 16px; padding: 24px; box-sizing: border-box">
+<h2 style="margin: 0 0 8px; font-size: 22px">État de la régie</h2>
+<ul style="list-style: none; margin: 0; padding: 0">
+<sc-for list="{{ etats }}" as="e" hint-placeholder-count="3">
+<li style="display: flex; gap: 14px; align-items: center; padding: 14px 0; border-top: {{ e.trait }}">
+<svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" style="flex: none"><circle cx="16" cy="16" r="16" fill="{{ e.couleur }}"></circle><path d="{{ e.signe }}" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<span style="display: flex; flex-direction: column"><span style="color: #43586A; font-size: 16px">{{ e.nom }}</span><strong>{{ e.val }}</strong></span>
+</li>
+</sc-for>
+</ul>
+</aside>
+</div>
+</sc-if>
+
+<sc-if value="{{ estForm }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{ aRetour }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ retour }}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; color: #0B5C8E; font-weight: 700; min-height: 48px; border: 0; background: transparent; font-size: 18px; text-decoration: underline; cursor: pointer; padding: 0; text-decoration: none; margin: -8px 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="text-align: left">{{ texteRetour }}</span></button>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{ aEtapes }}" hint-placeholder-val="{{ false }}">
+<span style="font-weight: 700; color: #43586A">Étape {{ etape }} sur 3</span><div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ barres }}" as="b" hint-placeholder-count="3"><div style="height: 8px; border-radius: 4px; background: {{ b.bg }}"></div></sc-for></div>
+</sc-if>
+<h1 style="margin: 6px 0 0; font-size: 32px; line-height: 1.15; text-wrap: balance">{{ titreForm }}</h1>
+<sc-if value="{{ aSousTitre }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0">{{ sousTitre }}</p>
+</sc-if>
+</div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 24px">
+<sc-if value="{{ bType }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Type de live" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Type de live</strong>
+<sc-for list="{{ optType }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ bNom }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Nom de ce type de live
+<input type="text" maxlength="40" value="{{ g.nom }}" onChange="{{ s.nom }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<sc-if value="{{ errNom }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Donnez un nom à ce type de live.</p>
+</sc-if>
+</sc-if>
+<sc-if value="{{ bTitre }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">{{ labTitre }}
+<input type="text" maxlength="100" value="{{ g.titre }}" onChange="{{ s.titre }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">{{ aideTitre }}</span></label>
+<sc-if value="{{ errTitre }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Écrivez un titre pour continuer.</p>
+</sc-if>
+</sc-if>
+<sc-if value="{{ bAffiche }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Affiche de l'évènement" style="display: flex; flex-direction: column; gap: 14px">
+<span><strong>Affiche de l'évènement</strong> <span style="color: #43586A">(facultatif)</span></span>
+<sc-if value="{{ aAffiche }}" hint-placeholder-val="{{ false }}">
+<div style="aspect-ratio: 16 / 9; background: #14283A; border-radius: 12px; overflow: hidden"><img src="{{ g.affiche }}" alt="Aperçu de la miniature" style="display: block; width: 100%; height: 100%; object-fit: {{ ajuste }}"></div>
+<span style="color: #43586A; font-size: 16px">Voici la miniature du live sur YouTube.</span>
+</sc-if>
+<label class="choix-image" style="position: relative; min-height: 56px; box-sizing: border-box; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px 14px; cursor: pointer">{{ texteChoisirAffiche }}<input type="file" accept="image/*" onChange="{{ chargerAffiche }}" aria-label="Choisir l'affiche" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label>
+<sc-if value="{{ errAffiche }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; color: #A61B1B; font-weight: 700">{{ texteErrAffiche }}</p></sc-if>
+<span style="color: #43586A; font-size: 16px">{{ aideAffiche }}</span>
+<sc-if value="{{ aAffiche }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Cadrage de l'affiche" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Comment la montrer ?</strong>
+<sc-for list="{{ optCadre }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+<button type="button" onClick="{{ retirerAffiche }}" style="align-self: center; min-height: 48px; border: 0; background: transparent; color: #A61B1B; font-size: 18px; text-decoration: underline; cursor: pointer">Retirer l'affiche</button>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ bDetail }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700"><span>Description <span style="font-weight: 400; color: #43586A">(facultatif)</span></span>
+<textarea rows="4" value="{{ g.desc }}" onChange="{{ s.desc }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 12px 14px; font-size: 18px; background: #FFFFFF; color: #14283A; line-height: 1.45; resize: vertical"></textarea></label>
+<div role="group" aria-label="Qui peut voir le live" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Qui peut voir le live sur YouTube ?</strong>
+<sc-for list="{{ optVis }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ bJour }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px"><div style="flex: 1 1 200px"><label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Jour
+<select value="{{ g.jour }}" onChange="{{ s.jour }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option value="">Pas de jour fixe</option><option value="1">Lundi</option><option value="2">Mardi</option><option value="3">Mercredi</option><option value="4">Jeudi</option><option value="5">Vendredi</option><option value="6">Samedi</option><option value="0">Dimanche</option></select></label></div><label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 8px; font-weight: 700">Heure
+<input type="time" value="{{ g.heure }}" onChange="{{ s.heure }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label></div>
+</sc-if>
+<sc-if value="{{ bDate }}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{ aChoixQuand }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Moment du démarrage" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ optQuand }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ noteQuand }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #43586A">{{ texteNoteQuand }}</p>
+</sc-if>
+<sc-if value="{{ programme }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<label style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 8px; font-weight: 700">Jour
+<input type="date" value="{{ g.date }}" onChange="{{ s.date }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<label style="flex: 1 1 140px; display: flex; flex-direction: column; gap: 8px; font-weight: 700">Heure
+<input type="time" value="{{ g.heure }}" onChange="{{ s.heure }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+</div>
+<sc-if value="{{ errDate }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">{{ texteErrDate }}</p>
+</sc-if>
+<p style="margin: 0; background: #EDF2F6; border-radius: 12px; padding: 16px 18px">Le live démarrera tout seul <strong>{{ quandForm }}</strong>. L'ordinateur de la chapelle devra être allumé, avec vMix ouvert.</p>
+</sc-if>
+</sc-if>
+<sc-if value="{{ bIntro }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Vidéo au début du live" style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ optIntro }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{ g.intro }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Quelle vidéo jouer au début ?
+<select value="{{ g.video }}" onChange="{{ s.video }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option>Vidéo d'introduction</option><option>Compte à rebours</option></select>
+<span style="font-weight: 400; color: #43586A; font-size: 16px">La liste contient les vidéos ouvertes dans vMix.</span></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Quel son couper pendant la vidéo ?
+<select value="{{ g.audio }}" onChange="{{ s.audio }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option>Console audio</option><option>Micros</option></select>
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Il reviendra tout seul à la fin de la vidéo.</span></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Quelle image montrer après la vidéo ?
+<select value="{{ g.cam }}" onChange="{{ s.cam }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option>Caméra principale</option><option>ATEM Mini Pro</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Comment passer à cette image ?
+<select value="{{ g.trans }}" onChange="{{ s.trans }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option>En fondu (doux)</option><option>Directement</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Quand commencer la diffusion ?
+<select value="{{ g.yt }}" onChange="{{ s.yt }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option>Dès le début de la vidéo</option><option>À la fin de la vidéo</option></select></label>
+</sc-if>
+</sc-if>
+<sc-if value="{{ bOu }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Où diffuser" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Choisissez un ou plusieurs endroits</strong>
+<sc-for list="{{ optOu }}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" style="flex: none"><rect x="1.500" y="1.500" width="25" height="25" rx="6" fill="{{ o.fond }}" stroke="{{ o.bord }}" stroke-width="2"></rect><path d="{{ o.coche }}" fill="none" stroke="#FFFFFF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+<sc-if value="{{ errOu }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Choisissez au moins un endroit.</p>
+</sc-if>
+<sc-if value="{{ aReglerPf }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #43586A">{{ texteARegler }}</p>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{ alertePublic }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; background: #FFF0D1; color: #533600; border-radius: 12px; padding: 16px 18px"><strong>Attention :</strong> ce live n'est pas public sur YouTube, mais il le sera sur {{ nomsPublics }}. Pour un essai, gardez seulement YouTube.</p>
+</sc-if>
+<sc-if value="{{ bCodes }}" hint-placeholder-val="{{ false }}">
+<ol style="margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px"><li>Ouvrez TikTok et préparez votre live avec un logiciel de streaming.</li><li>Copiez l'adresse et la clé que TikTok affiche.</li><li>Collez-les ici.</li></ol>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Adresse du serveur
+<input type="text" autocomplete="off" value="{{ g.adresse }}" onChange="{{ s.adresse }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Elle commence par rtmp.</span></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Clé de stream
+<input type="{{ typeMdp }}" autocomplete="off" value="{{ g.cleTt }}" onChange="{{ s.cleTt }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Ne la donnez à personne : elle permet de diffuser à votre place.</span></label>
+<sc-if value="{{ errCodes }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Collez l'adresse et la clé données par TikTok.</p>
+</sc-if>
+<button type="button" onClick="{{ voirMdp }}" style="align-self: flex-start; min-height: 44px; margin-top: -12px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; text-decoration: underline; padding: 0; cursor: pointer">{{ texteCle }}</button>
+<p style="margin: 0; background: #EDF2F6; border-radius: 12px; padding: 16px 18px">Faites-le peu avant le live : TikTok peut changer ces codes.</p>
+</sc-if>
+<sc-if value="{{ bDest }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Numéro de sortie dans vMix
+<select value="{{ g.dest }}" onChange="{{ s.dest }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"><option value="1">Sortie 1</option><option value="2">Sortie 2</option><option value="3">Sortie 3</option><option value="4">Sortie 4</option><option value="5">Sortie 5</option></select>
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Ce sont les boutons 1 à 5 en haut de la fenêtre « Streaming » de vMix. Chaque endroit doit avoir le sien.</span></label>
+<sc-if value="{{ errDest }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">{{ texteErrDest }}</p>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{ bEnfants }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Vidéos conçues pour les enfants" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Vos lives sont-ils faits pour les enfants ?</strong>
+<sc-for list="{{ optEnfants }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+<span style="font-weight: 400; color: #43586A; font-size: 16px">YouTube oblige à répondre à cette question.</span>
+</div>
+</sc-if>
+<sc-if value="{{ bPort }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Numéro de port de vMix
+<input type="text" autocomplete="off" value="{{ g.port }}" onChange="{{ s.port }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Il est affiché dans vMix : Settings, puis Web Controller. C'est presque toujours 8088.</span></label>
+<sc-if value="{{ errPort }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Écrivez un numéro entre 1 et 65535.</p>
+</sc-if>
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Mot de passe de vMix
+<input type="{{ typeMdp }}" autocomplete="off" value="{{ g.mdpVmix }}" onChange="{{ s.mdpVmix }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Laissez vide si vMix n'en demande pas.</span></label>
+<button type="button" onClick="{{ voirMdp }}" style="align-self: flex-start; min-height: 44px; margin-top: -12px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; text-decoration: underline; padding: 0; cursor: pointer">{{ texteCle }}</button>
+
+</sc-if>
+<sc-if value="{{ bLien }}" hint-placeholder-val="{{ false }}">
+<ol style="margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px"><li>Sur l'ordinateur de la chapelle, ouvrez le programme Régie Live.</li><li>Écrivez-y ce code.</li></ol>
+<div style="margin: 0; background: #EDF2F6; border-radius: 12px; padding: 16px 18px; text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 6px">482 917</div>
+<p style="margin: 0; color: #43586A">Ce code marche une seule fois, pendant 10 minutes. L'ordinateur relié aujourd'hui sera remplacé.</p>
+</sc-if>
+<sc-if value="{{ bConditions }}" hint-placeholder-val="{{ false }}">
+<strong>Avant de commencer, il faut :</strong>
+<ul style="margin: -12px 0 0; padding-left: 24px; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{ conditions }}" as="o" hint-placeholder-count="3"><li>{{ o.texte }}</li></sc-for></ul>
+<p style="margin: 0; background: #EDF2F6; border-radius: 12px; padding: 16px 18px">{{ noteConditions }}</p>
+</sc-if>
+<sc-if value="{{ bUNom }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Nom de la personne
+<input type="text" autocomplete="off" maxlength="60" value="{{ g.nom }}" onChange="{{ s.nom }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<sc-if value="{{ errNom }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Écrivez le nom de la personne.</p>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{ bUIdent }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Identifiant
+<input type="text" autocomplete="off" maxlength="60" value="{{ g.identifiant }}" onChange="{{ s.identifiant }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">Le mot à écrire pour se connecter, sans espace. Exemple : paul</span></label>
+<sc-if value="{{ errIdent }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">{{ texteErrIdent }}</p>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{ bURole }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Ce que cette personne peut faire" style="display: flex; flex-direction: column; gap: 10px">
+<strong>Que peut faire cette personne ?</strong>
+<sc-for list="{{ optRole }}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{ o.choisir }}" aria-pressed="{{ o.on }}" style="display: flex; gap: 14px; align-items: center; text-align: left; min-height: 68px; border: 2px solid {{ o.bd }}; background: {{ o.bg }}; border-radius: 12px; padding: 10px 16px; font-size: 18px; color: #14283A; cursor: pointer"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: {{ o.rond }}; background: #FFFFFF"></span><span style="display: flex; flex-direction: column"><strong>{{ o.nom }}</strong><span style="font-size: 16px; color: #43586A">{{ o.aide }}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ bActuel }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">Mot de passe actuel
+<input type="{{ typeMdp }}" autocomplete="current-password" maxlength="60" value="{{ g.actuel }}" onChange="{{ s.actuel }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A"></label>
+<sc-if value="{{ errActuel }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Écrivez votre mot de passe actuel.</p>
+</sc-if>
+
+</sc-if>
+<sc-if value="{{ bUMdp }}" hint-placeholder-val="{{ false }}">
+<label style="display: flex; flex-direction: column; gap: 8px; font-weight: 700">{{ labMdp }}
+<input type="{{ typeMdp }}" autocomplete="new-password" maxlength="60" value="{{ g.mdp }}" onChange="{{ s.mdp }}" style="min-height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #6B7F90; border-radius: 10px; padding: 0 14px; font-size: 18px; background: #FFFFFF; color: #14283A">
+<span style="font-weight: 400; color: #43586A; font-size: 16px">{{ aideMdp }}</span></label>
+<sc-if value="{{ errMdp }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: -8px 0 0; color: #A61B1B; font-weight: 700">Le mot de passe doit avoir au moins 8 caractères.</p>
+</sc-if>
+<button type="button" onClick="{{ voirMdp }}" style="align-self: flex-start; min-height: 44px; margin-top: -12px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; text-decoration: underline; padding: 0; cursor: pointer">{{ texteMdp }}</button>
+
+</sc-if>
+<sc-if value="{{ bRecap }}" hint-placeholder-val="{{ false }}">
+<dl style="margin: 0">
+<sc-for list="{{ recap }}" as="r" hint-placeholder-count="6">
+<div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #C9D5DF"><div style="min-width: 0"><dt style="color: #43586A; font-size: 16px">{{ r.nom }}</dt><dd style="margin: 0; font-weight: 700; overflow-wrap: anywhere">{{ r.val }}</dd></div><sc-if value="{{ r.permis }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ r.changer }}" aria-label="{{ r.aria }}" style="flex: none; min-height: 48px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; text-decoration: underline; cursor: pointer; padding: 0 4px">Changer</button></sc-if></div>
+</sc-for>
+</dl>
+</sc-if>
+</div>
+<button type="button" onClick="{{ suivant }}" style="min-height: 64px; border: 0; border-radius: 12px; background: #0B5C8E; color: #FFFFFF; font-size: 20px; font-weight: 700; cursor: pointer">{{ texteSuivant }}</button>
+<sc-if value="{{ aRecommencer }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ recommencer }}" style="align-self: center; color: #0B5C8E; min-height: 48px; border: 0; background: transparent; font-size: 18px; text-decoration: underline; cursor: pointer; padding: 0">Recommencer à zéro</button>
+</sc-if>
+<sc-if value="{{ supprimable }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ demanderSuppr }}" style="align-self: center; min-height: 48px; border: 0; background: transparent; color: #A61B1B; font-size: 18px; text-decoration: underline; cursor: pointer">{{ texteSuppr }}</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ estParam }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15">Paramètres</h1>
+<sc-for list="{{ rubriques }}" as="r" hint-placeholder-count="3">
+<button type="button" onClick="{{ r.ouvrir }}" style="display: flex; align-items: center; gap: 18px; text-align: left; min-height: 92px; border: 2px solid #C9D5DF; border-radius: 16px; background: #FFFFFF; color: #14283A; padding: 14px 20px; font-size: 18px; cursor: pointer"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" style="flex: none; color: #0B5C8E"><path d="{{ r.icone }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 21px; line-height: 1.25">{{ r.nom }}</strong><span style="color: #43586A">{{ r.aide }}</span></span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none; color: #0B5C8E"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ estTypes }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<button type="button" onClick="{{ allerParam }}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; margin: -8px 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Retour aux paramètres</span></button>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15">Types de live</h1>
+<p style="margin: 0">Réglez chaque type une seule fois. Un nouveau live reprendra ces réglages tout seul.</p>
+<sc-for list="{{ types }}" as="t" hint-placeholder-count="2">
+<article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+<div style="flex: 999 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center"><h2 style="margin: 0; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere">{{ t.nom }}</h2><sc-if value="{{ t.defaut }}" hint-placeholder-val="{{ false }}"><span style="background: #E3F0F8; color: #084A73; border-radius: 6px; padding: 2px 10px; font-size: 16px; font-weight: 700">Par défaut</span></sc-if></div>
+<span><strong>Vidéo :</strong> {{ t.txtVideo }}</span>
+<span style="color: #43586A">{{ t.txtQuand }}</span>
+</div>
+<button type="button" onClick="{{ t.modifier }}" aria-label="{{ t.aria }}" style="flex: 1 1 140px; min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Modifier</button>
+</article>
+</sc-for>
+<button type="button" onClick="{{ ajouterType }}" style="min-height: 60px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 20px; font-weight: 700; cursor: pointer">Ajouter un type de live</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ estChaines }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<button type="button" onClick="{{ allerParam }}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; margin: -8px 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Retour aux paramètres</span></button>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15">Où diffuser</h1>
+<p style="margin: 0">Reliez ici les comptes de l'église. Vous choisirez ensuite où passe chaque type de live.</p>
+<sc-for list="{{ chaines }}" as="t" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+<div style="flex: 999 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center"><h2 style="margin: 0; font-size: 22px; line-height: 1.25">{{ t.nom }}</h2><span style="background: {{ t.bg }}; color: {{ t.fg }}; border-radius: 6px; padding: 2px 10px; font-size: 16px; font-weight: 700">{{ t.etat }}</span></div>
+<span>{{ t.mode }}</span>
+</div>
+<button type="button" onClick="{{ t.ouvrir }}" aria-label="{{ t.aria }}" style="flex: 1 1 140px; min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">{{ t.bouton }}</button>
+</article>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ estUsers }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<button type="button" onClick="{{ allerParam }}" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; min-height: 48px; border: 0; background: transparent; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer; padding: 0; margin: -8px 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" style="flex: none"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span>Retour aux paramètres</span></button>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.15">Utilisateurs</h1>
+<p style="margin: 0">Les personnes qui peuvent se connecter à Régie Live.</p>
+<sc-for list="{{ users }}" as="t" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+<div style="flex: 999 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center"><h2 style="margin: 0; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere">{{ t.nom }}</h2><sc-if value="{{ t.moi }}" hint-placeholder-val="{{ false }}"><span style="background: #E3F0F8; color: #084A73; border-radius: 6px; padding: 2px 10px; font-size: 16px; font-weight: 700">Vous</span></sc-if></div>
+<span>{{ t.role }}</span>
+<span style="color: #43586A; overflow-wrap: anywhere">Identifiant : {{ t.identifiant }}</span>
+</div>
+<button type="button" onClick="{{ t.modifier }}" aria-label="{{ t.aria }}" style="flex: 1 1 140px; min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Modifier</button>
+</article>
+</sc-for>
+<button type="button" onClick="{{ ajouterUser }}" style="min-height: 60px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer; font-size: 20px">Ajouter un utilisateur</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ estListe }}" hint-placeholder-val="{{ false }}">
+<div style="max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0 0 4px; font-size: 32px; line-height: 1.15">Lives prévus</h1>
+<sc-if value="{{ aucunLive }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">Aucun live n'est prévu. Appuyez sur le bouton « + Nouveau live » pour en préparer un.</p></sc-if>
+<sc-for list="{{ liste }}" as="l" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center">
+<sc-if value="{{ l.aAffiche }}" hint-placeholder-val="{{ false }}">
+<div style="aspect-ratio: 16 / 9; background: #14283A; border-radius: 12px; overflow: hidden; flex: 0 0 160px"><img src="{{ l.affiche }}" alt="" style="display: block; width: 100%; height: 100%; object-fit: {{ l.ajuste }}"></div>
+</sc-if>
+<div style="flex: 999 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere">{{ l.titre }}</h2><strong>{{ l.quand }}</strong><span style="color: #43586A; font-size: 16px">{{ l.resume }}</span></div>
+<div style="flex: 1 1 230px; display: flex; gap: 10px">
+<button type="button" onClick="{{ l.modifier }}" aria-label="{{ l.ariaMod }}" style="flex: 1; min-height: 52px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 18px; font-weight: 700; cursor: pointer">Modifier</button>
+<button type="button" onClick="{{ l.annuler }}" aria-label="{{ l.ariaAnn }}" style="flex: 1; min-height: 52px; border: 2px solid #A61B1B; border-radius: 12px; background: #FFFFFF; color: #A61B1B; font-size: 18px; font-weight: 700; cursor: pointer">Annuler</button>
+</div>
+</article>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ aPlus }}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="height: 80px"></div>
+<button type="button" class="bouton-plus" onClick="{{ nouveauPlus }}" style="position: fixed; z-index: 4; bottom: 32px; right: max(24px, calc(50% - 500px)); min-height: 64px; border: 3px solid #FFFFFF; border-radius: 32px; padding: 0 26px 0 20px; display: flex; align-items: center; gap: 10px; background: #0B5C8E; color: #FFFFFF; font-size: 19px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 14px rgba(12, 28, 42, 0.35)"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" style="flex: none"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg><span>Nouveau live</span></button>
+</sc-if>
+</main>
+</div>
+</sc-if>
+
+<sc-if value="{{ aDialogue }}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: rgba(12, 28, 42, 0.65); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 10">
+<div role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d" onKeyDown="{{ toucheDialogue }}" style="background: #FFFFFF; border-radius: 18px; padding: 26px; width: 100%; max-width: 480px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h2 id="dlg-t" style="margin: 0; font-size: 27px; line-height: 1.2">{{ dlg.titre }}</h2>
+<p id="dlg-d" style="margin: 0">{{ dlg.texte }}</p>
+<button type="button" onClick="{{ dlg.oui }}" style="min-height: 64px; border: 0; border-radius: 12px; background: {{ dlg.bg }}; color: #FFFFFF; font-size: 20px; font-weight: 700; cursor: pointer">{{ dlg.ouiTexte }}</button>
+<button type="button" ref="{{ refNon }}" onClick="{{ fermer }}" style="min-height: 60px; border: 2px solid #0B5C8E; border-radius: 12px; background: #FFFFFF; color: #0B5C8E; font-size: 20px; font-weight: 700; cursor: pointer">{{ dlg.nonTexte }}</button>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"pcDeconnecte":{"editor":"boolean","default":false},"ecran":{"editor":null,"default":"accueil"},"fige":{"editor":null,"default":false},"$preview":{"width":1280,"height":820}}'>
+const AUJOURDHUI = '2026-12-23';
+const REGLAGES = { titre: '', affiche: '', afficheNom: '', cadre: 'entiere', desc: '', vis: 'Public', heure: '09:30', ou: ['yt'], intro: true, video: "Vidéo d'introduction", audio: 'Console audio', cam: 'Caméra principale', trans: 'En fondu (doux)', yt: 'Dès le début de la vidéo' };
+const CULTE = { ...REGLAGES, id: 'culte', nom: 'Culte', defaut: true, ou: ['yt', 'fb'], titre: 'Culte du dimanche', jour: '0' };
+const VEILLEE = { ...REGLAGES, id: 'veillee', nom: 'Veillée de prière', titre: 'Veillée de prière', jour: '', heure: '19:00', video: 'Compte à rebours' };
+const ROLES = [['Responsable', 'Peut tout faire, y compris gérer les utilisateurs'], ['Équipe de régie', 'Prépare, démarre et arrête les lives']];
+const USERS = [
+  { id: 1, nom: 'Esther', identifiant: 'esther', role: 'Responsable', moi: true },
+  { id: 2, nom: 'Paul', identifiant: 'paul', role: 'Équipe de régie' },
+  { id: 3, nom: 'Samuel', identifiant: 'samuel', role: 'Équipe de régie' }
+];
+const AFFICHE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200"><rect width="900" height="1200" fill="#7A1F2B"/><path d="M450 150l42 118 125 4-99 77 35 120-103-71-103 71 35-120-99-77 125-4z" fill="#F4C95D"/><g fill="#FFFFFF" font-family="Verdana, sans-serif" text-anchor="middle"><text x="450" y="690" font-size="118" font-weight="700">Culte</text><text x="450" y="830" font-size="118" font-weight="700">de Noël</text><text x="450" y="970" font-size="54">Vendredi 25 décembre</text><text x="450" y="1050" font-size="54">10 h 00</text></g></svg>');
+const PF = {
+  yt: { id: 'yt', nom: 'YouTube', lien: true, dest: '1', enfants: 'Non', compte: "Chaîne de l'église" },
+  fb: { id: 'fb', nom: 'Facebook', lien: true, dest: '2', compte: "Page de l'église" },
+  tt: { id: 'tt', nom: 'TikTok', lien: false, dest: '3', compte: '' }
+};
+const IDS = ['yt', 'fb', 'tt'];
+const BESOINS = {
+  yt: [['Être propriétaire ou gestionnaire de la chaîne', 'Avoir activé la diffusion en direct sur YouTube (la première fois, YouTube peut demander 24 heures)'], 'YouTube vous demandera votre accord. Régie Live ne verra jamais votre mot de passe.'],
+  fb: [['Être administrateur de la Page', 'Un compte Facebook ouvert depuis au moins 60 jours', 'Au moins 100 abonnés sur la Page'], 'Facebook vous demandera votre accord. Régie Live ne verra jamais votre mot de passe.'],
+  tt: [['Avoir 18 ans ou plus', 'Avoir assez d\'abonnés : souvent 1 000, selon le pays', 'Que TikTok ait autorisé votre compte à utiliser un logiciel de streaming'], 'TikTok ne laisse pas Régie Live tout faire. Avant chaque live, une personne devra copier deux codes, puis lancer et terminer le live dans TikTok.']
+};
+const JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const DUREE_VIDEO = 300;
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const e = props.ecran || 'accueil';
+    const live = (t, c) => ({ ...this.reglagesDe(t), ...c });
+    const lives = [
+      live(CULTE, { id: 1, titre: 'Culte de Noël', affiche: AFFICHE, afficheNom: 'affiche-noel.jpg', date: '2026-12-25', heure: '10:00' }),
+      live(CULTE, { id: 2, date: '2026-12-27' }),
+      live(VEILLEE, { id: 3, titre: 'Veillée du Nouvel An', date: '2026-12-31', heure: '21:00' })
+    ];
+    const enc = e === 'intro' || e === 'live' || e === 'coupure', avecTt = e === 'codes';
+    if (avecTt) lives[0] = { ...lives[0], ou: IDS };
+    const pf = { ...PF, tt: { ...PF.tt, lien: avecTt } };
+    this.state = {
+      vue: e === 'connexion' ? 'connexion' : e.startsWith('etape') ? 'preparer' : ['type', 'typevideo'].includes(e) ? 'type' : ['user', 'usernouveau'].includes(e) ? 'user' : ['liste', 'param', 'modif', 'types', 'users', 'compte', 'chaines', 'vmix'].includes(e) ? e : e.startsWith('chaine') ? 'chaine' : e === 'codes' || e === 'affiche' ? 'modif' : e === 'ou' ? 'type' : 'accueil',
+      etape: e.startsWith('etape') ? Math.min(3, Number(e.slice(5))) : 1,
+      sous: e === 'etape5' || e === 'typevideo' ? 'video' : e === 'usernouveau' ? 'unouveau' : ['compte', 'ou', 'codes', 'affiche'].includes(e) ? e : '',
+      pf, c: { ...pf[e === 'chainett' ? 'tt' : e === 'chaineyt' ? 'yt' : 'fb'] }, v: { port: '8088', mdpVmix: '' }, coupe: e === 'coupure' ? 'fb' : '', ttFait: false, direct: avecTt,
+      users: USERS, u: e === 'usernouveau' ? { id: 0, nom: '', identifiant: '', role: 'Équipe de régie', mdp: '' } : { ...USERS[1], mdp: '' }, k: { actuel: '', mdp: '' }, avant: null, origine: e.startsWith('etape') || avecTt ? 'accueil' : 'liste', brouillon: false, suite: null, m: lives[avecTt || e === 'affiche' ? 0 : 1],
+      types: [CULTE, VEILLEE], t: { ...CULTE }, f: this.depuisType(CULTE, lives),
+      lives, phase: enc ? (e === 'coupure' ? 'live' : e) : 'repos', actif: enc ? lives[0] : null,
+      pos: e === 'intro' ? 110 : 0, sec: e === 'live' || e === 'coupure' ? 2535 : 0,
+      dlg: e === 'arret' ? 'arret' : null, cible: null, message: '', erreur: '', mdp: false
+    };
+    this.refNon = (el) => { this.btnNon = el; };
+    this.refRacine = (el) => { this.racine = el; };
+  }
+  componentDidMount() { if (!this.props.fige) this.t = setInterval(() => this.tic(), 1000); }
+  componentWillUnmount() { clearInterval(this.t); }
+  componentDidUpdate(_, avant) {
+    if (!this.state) return;
+    if (this.state.dlg && avant && !avant.dlg && this.btnNon) this.btnNon.focus();
+    if (avant && (avant.vue !== this.state.vue || avant.etape !== this.state.etape || avant.sous !== this.state.sous || avant.phase !== this.state.phase) && this.racine) this.racine.scrollIntoView({ block: 'start' });
+  }
+  tic() {
+    const { phase, pos, sec, actif } = this.state;
+    if (phase === 'depart') {
+      if (sec >= 2) this.setState({ phase: actif.intro ? 'intro' : 'live', sec: 0, pos: 0 });
+      else this.setState({ sec: sec + 1 });
+    } else if (phase === 'intro') {
+      if (pos + 15 >= DUREE_VIDEO) this.setState({ phase: 'live', sec: 0 });
+      else this.setState({ pos: pos + 15 });
+    } else if (phase === 'live') this.setState({ sec: sec + 1 });
+  }
+  quand(l) {
+    if (!l.date || !l.heure) return 'à la date choisie';
+    const j = new Date(l.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return j + ' à ' + l.heure.replace(':', ' h ');
+  }
+  reglagesDe(t) { const { id, nom, defaut, jour, ...reste } = t; return { ...reste, type: id, typeNom: nom, maintenant: false }; }
+  prochaineDate(t, lives) {
+    if (t.jour === '') return '';
+    const d = new Date(AUJOURDHUI + 'T12:00:00');
+    do { d.setDate(d.getDate() + 1); } while (d.getDay() !== Number(t.jour) || lives.some((l) => l.date === d.toISOString().slice(0, 10)));
+    return d.toISOString().slice(0, 10);
+  }
+  depuisType(t, lives) { return { ...this.reglagesDe(t), date: this.prochaineDate(t, lives) }; }
+  cle() { return { type: 't', modif: 'm', user: 'u', compte: 'k', chaine: 'c', vmix: 'v' }[this.state.vue] || 'f'; }
+  maj(c) {
+    const k = this.cle();
+    this.setState({ [k]: { ...this.state[k], ...c }, erreur: '', ...(k === 'f' ? { brouillon: true, message: '' } : {}) });
+  }
+  choisirType(t) {
+    const k = this.cle(), g = this.state[k], n = this.depuisType(t, this.state.lives);
+    this.maj(k === 'm' ? { ...n, id: g.id, date: g.date, heure: g.heure } : n);
+  }
+  chargerAffiche(ev) {
+    const fichier = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!fichier) return;
+    if (!/^image\//.test(fichier.type)) return this.setState({ erreur: 'affiche' });
+    if (fichier.size > 20 * 1024 * 1024) return this.setState({ erreur: 'afficheLourde' });
+    const k = this.cle(), id = this.state[k].id, lecteur = new FileReader();
+    lecteur.onload = () => {
+      // On vérifie que l'image s'ouvre vraiment avant de la garder.
+      const img = new Image();
+      img.onload = () => { if (this.cle() === k && this.state[k].id === id) this.maj({ affiche: lecteur.result, afficheNom: fichier.name }); };
+      img.onerror = () => this.setState({ erreur: 'affiche' });
+      img.src = lecteur.result;
+    };
+    lecteur.onerror = () => this.setState({ erreur: 'affiche' });
+    lecteur.readAsDataURL(fichier);
+  }
+  // Ouvre un seul sujet à changer ; « avant » permet de revenir sans rien changer.
+  ouvrir(sous) { this.setState({ sous, avant: this.state[this.cle()], message: '', erreur: '' }); }
+  // Avant de partir : demander seulement si une saisie serait perdue.
+  garde(suite) {
+    const { vue, sous, avant } = this.state;
+    const perdu = sous && vue !== 'preparer' && JSON.stringify(avant) !== JSON.stringify(this.state[this.cle()]);
+    if (perdu) this.setState({ dlg: 'quitter', suite }); else suite();
+  }
+  aller(vue) { this.garde(() => this.setState({ vue, sous: '', dlg: null, message: '', erreur: '' })); }
+  vierge() { return { etape: 1, sous: '', brouillon: false, f: this.depuisType(this.state.types[0], this.state.lives) }; }
+  nouveau(origine) {
+    this.garde(() => {
+      const reprise = this.state.brouillon;
+      this.setState({ vue: 'preparer', origine, dlg: null, erreur: '', sous: '', message: reprise ? 'Votre live a été gardé. Continuez où vous en étiez.' : '', ...(reprise ? {} : this.vierge()) });
+    });
+  }
+  modifier(l, origine) { this.setState({ vue: 'modif', origine, m: { ...l }, direct: false, sous: '', message: '', erreur: '' }); }
+  lancer(l) { this.setState({ dlg: null, vue: 'accueil', message: '', phase: 'depart', actif: l, coupe: '', ttFait: false, sec: 0, pos: 0 }); }
+  renderVals() {
+    const st = this.state, f = st.f, p = st.phase, estType = st.vue === 'type', estModif = st.vue === 'modif', estPrep = st.vue === 'preparer', estUser = st.vue === 'user', estCompte = st.vue === 'compte', connu = st.users.some((x) => x.id === st.u.id), sous = st.sous, g = st[this.cle()], et = estPrep && !sous ? st.etape : 0;
+    const estChaine = st.vue === 'chaine', estVmix = st.vue === 'vmix';
+    const ouDe = (l) => IDS.filter((x) => (l.ou || []).includes(x) && st.pf[x].lien);
+    const noms = (ids) => ids.map((x) => PF[x].nom).join(', ').replace(/, ([^,]*)$/, ' et $1') || 'Nulle part';
+    const codesOk = (l) => !!(l.adresse && l.cleTt);
+    const absent = !!this.props.pcDeconnecte || this.props.ecran === 'panne';
+    const maj1 = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const resume = (l) => l.intro ? 'La vidéo « ' + l.video + ' » passera en premier.' : "L'image de la chapelle s'affichera directement.";
+    const tri = [...st.lives].sort((a, b) => (a.date + a.heure).localeCompare(b.date + b.heure));
+    const ajuste = (l) => l.cadre === 'remplie' ? 'cover' : 'contain';
+    const liste = tri.map((l) => ({ ...l, aAffiche: !!l.affiche, ajuste: ajuste(l), quand: maj1(this.quand(l)), resume: noms(ouDe(l)) + '. ' + resume(l), ariaMod: 'Modifier ' + l.titre, ariaAnn: 'Annuler ' + l.titre, modifier: () => this.modifier(l, 'liste'), annuler: () => this.setState({ dlg: 'annuler', cible: l }) }));
+    const pr = tri[0];
+    const opt = (nom, aide, on, c) => ({ nom, aide, on, bd: on ? '#0B5C8E' : '#A9B8C4', bg: on ? '#E3F0F8' : '#FFFFFF', rond: on ? '8px solid #0B5C8E' : '2px solid #6B7F90', choisir: () => this.maj(c) });
+    const mmss = (n) => Math.floor(n / 60) + ' min ' + String(n % 60).padStart(2, '0') + ' s';
+    const hms = (n) => [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map((x) => String(x).padStart(2, '0')).join(':');
+    const enCours = p !== 'repos';
+    const a = st.actif || f;
+    const surYt = p === 'live' || (p === 'intro' && a.yt.startsWith('Dès'));
+    const bandeau = p === 'live' ? { bg: '#A61B1B', titre: 'EN DIRECT', texte: 'Le public voit et entend la chapelle.' }
+      : p === 'intro' ? (surYt ? { bg: '#A61B1B', titre: 'EN DIRECT', texte: "La vidéo d'introduction est diffusée." } : { bg: '#0B5C8E', titre: 'EN ATTENTE', texte: 'La vidéo est jouée. Le public ne voit encore rien.' })
+      : { bg: '#0B5C8E', titre: 'Démarrage en cours…', texte: 'Patientez quelques secondes. Ne fermez pas cette page.' };
+    const ok = 'M9 16.5l5 5 9-11', alerte = 'M16 8v10M16 23.5v.1', pause = 'M12.5 10v12M19.5 10v12';
+    const son = p === 'intro' ? 'Coupé pendant la vidéo' : 'Activé';
+    const etats = [
+      { nom: 'Ordinateur de la chapelle', val: absent ? 'Déconnecté' : 'Connecté', couleur: absent ? '#A65300' : '#1E7145', signe: absent ? alerte : ok, trait: '0' },
+      ...ouDe(enCours ? a : pr || { ou: IDS }).map((x) => {
+        const trait = '1px solid #C9D5DF', nom = PF[x].nom;
+        if (enCours && st.coupe === x) return { nom, val: 'Arrêté', couleur: '#A65300', signe: alerte, trait };
+        if (x === 'tt' && enCours && !st.ttFait) return { nom, val: codesOk(a) ? 'À lancer dans TikTok' : 'Non diffusé : codes manquants', couleur: '#A65300', signe: alerte, trait };
+        return { nom, val: surYt ? 'En direct' : enCours ? 'En attente' : 'Hors ligne', couleur: surYt ? '#A61B1B' : '#5A6E7F', signe: surYt ? ok : pause, trait };
+      }),
+      { nom: 'Son de la chapelle', val: absent ? 'Inconnu' : son, couleur: absent || p === 'intro' ? '#5A6E7F' : '#1E7145', signe: absent ? alerte : p === 'intro' ? pause : ok, trait: '1px solid #C9D5DF' }
+    ];
+    const bloque = enCours || absent;
+    const prog = estModif || !g.maintenant || bloque;
+    const fin = () => {
+      if (!prog) { this.setState({ dlg: 'depart', cible: f }); return; }
+      const l = { ...f, id: Date.now(), maintenant: false }, lives = [...st.lives, l];
+      this.setState({ ...this.vierge(), f: this.depuisType(st.types[0], lives), lives, vue: 'liste', message: 'C\'est enregistré. « ' + l.titre + ' » démarrera ' + this.quand(l) + '.' });
+    };
+    const c = st.cible || pr || f;
+    const dlgs = {
+      depart: { titre: 'Démarrer le live maintenant ?', texte: '« ' + c.titre + ' » va être diffusé sur ' + noms(ouDe(c).filter((x) => x !== 'tt' || codesOk(c))) + '. ' + resume(c) + (ouDe(c).includes('tt') ? (codesOk(c) ? ' Vous devrez ensuite lancer le live dans TikTok.' : ' TikTok ne sera pas diffusé : ses codes manquent.') : ''), ouiTexte: 'Oui, démarrer', nonTexte: 'Non, pas encore', bg: '#0B5C8E', oui: () => { this.setState({ lives: st.lives.filter((x) => x.id !== c.id), ...(estPrep ? this.vierge() : {}) }); this.lancer(c); } },
+      arret: { titre: 'Arrêter le live ?', texte: 'La diffusion sera terminée pour tout le monde. Vous ne pourrez pas la reprendre.', ouiTexte: 'Oui, arrêter le live', nonTexte: 'Non, continuer le live', bg: '#A61B1B', oui: () => this.setState({ dlg: null, phase: 'repos', actif: null, message: ouDe(a).includes('tt') && codesOk(a) ? 'Le live est terminé. Terminez-le aussi dans TikTok.' : 'Le live est bien terminé.' }) },
+      annuler: { titre: 'Annuler ce live ?', texte: '« ' + c.titre + ' », prévu ' + this.quand(c) + ', sera supprimé de ' + noms(ouDe(c).filter((x) => x !== 'tt')) + '.', ouiTexte: 'Oui, annuler ce live', nonTexte: 'Non, le garder', bg: '#A61B1B', oui: () => this.setState({ dlg: null, vue: estModif ? 'liste' : st.vue, lives: st.lives.filter((x) => x.id !== c.id), message: 'Le live « ' + c.titre + ' » est annulé.' }) }
+    };
+    dlgs.type = { titre: 'Supprimer ce type de live ?', texte: '« ' + st.t.nom + ' » ne sera plus proposé. Les lives déjà prévus ne changent pas.', ouiTexte: 'Oui, supprimer', nonTexte: 'Non, le garder', bg: '#A61B1B', oui: () => this.setState({ dlg: null, vue: 'types', types: st.types.filter((x) => x.id !== st.t.id), message: 'Le type « ' + st.t.nom + ' » est supprimé.' }) };
+    dlgs.user = { titre: 'Supprimer « ' + st.u.nom + ' » ?', texte: 'Cette personne ne pourra plus se connecter. Les lives prévus ne changent pas.', ouiTexte: 'Oui, supprimer', nonTexte: 'Non, garder', bg: '#A61B1B', oui: () => this.setState({ dlg: null, vue: 'users', users: st.users.filter((x) => x.id !== st.u.id), message: '« ' + st.u.nom + ' » est supprimé des utilisateurs.' }) };
+    dlgs.chaine = { titre: 'Déconnecter ' + st.c.nom + ' ?', texte: ((n) => n ? (n > 1 ? n + ' lives prévus ne seront' : 'Un live prévu ne sera') + ' plus diffusé' + (n > 1 ? 's' : '') + ' sur ' + st.c.nom + '.' : 'Aucun live prévu ne change.')(st.lives.filter((l) => l.ou.includes(st.c.id)).length) + ' Vous pourrez le reconnecter plus tard.', ouiTexte: 'Oui, déconnecter', nonTexte: 'Non, garder', bg: '#A61B1B', oui: () => this.setState({ dlg: null, vue: 'chaines', pf: { ...st.pf, [st.c.id]: { ...st.pf[st.c.id], lien: false } }, message: st.c.nom + ' est déconnecté.' }) };
+    dlgs.quitter = { titre: 'Quitter sans enregistrer ?', texte: 'Le changement que vous venez de faire sera perdu.', ouiTexte: 'Oui, quitter', nonTexte: 'Non, rester ici', bg: '#0B5C8E', oui: () => st.suite() };
+    dlgs.sortir = { titre: 'Se déconnecter ?', texte: enCours ? 'Le live continuera sans vous. Pour l\'arrêter, il faudra vous reconnecter.' : 'Il faudra votre mot de passe pour revenir. Les lives prévus démarreront quand même.', ouiTexte: 'Oui, me déconnecter', nonTexte: 'Non, rester connecté', bg: '#0B5C8E', oui: () => this.setState({ dlg: null, vue: 'connexion', sous: '', message: '' }) };
+    const stocke = st.types.find((x) => x.id === g.id);
+    const erreurDe = (bloc) => bloc.includes('nom') && estType && !g.nom.trim() ? 'nom' : bloc.includes('titre') && !estType && !g.titre.trim() ? 'titre' : bloc.includes('date') && prog && (!g.date || !g.heure || g.date < AUJOURDHUI) ? 'date' : bloc.includes('ou') && !ouDe(g).length ? 'ou' : bloc.includes('codes') && !((g.adresse || '').trim() && (g.cleTt || '').trim()) ? 'codes' : '';
+    const nouvelUser = estUser && !connu;
+    const erreurUser = () => {
+      const voit = (b) => sous === b || sous === 'unouveau', ident = (g.identifiant || '').trim().toLowerCase();
+      if (estCompte) return !g.actuel ? 'actuel' : g.mdp.length < 8 ? 'mdp' : '';
+      if (voit('unom') && !g.nom.trim()) return 'nom';
+      if (voit('uident') && (!ident || /\s/.test(ident) || st.users.some((x) => x.id !== g.id && x.identifiant === ident))) return 'ident';
+      return voit('umdp') && g.mdp.length < 8 ? 'mdp' : '';
+    };
+    const enregistrerUser = () => {
+      const erreur = erreurUser();
+      if (erreur) return this.setState({ erreur });
+      if (estCompte) return this.setState({ vue: 'param', sous: '', mdp: false, k: { actuel: '', mdp: '' }, message: 'Votre mot de passe est changé.' });
+      const { mdp, ...reste } = g, x = { ...reste, nom: g.nom.trim(), identifiant: g.identifiant.trim().toLowerCase(), id: g.id || Date.now() };
+      const texte = nouvelUser ? 'C\'est enregistré. Donnez à ' + x.nom + ' son identifiant ('+ x.identifiant + ') et son mot de passe provisoire.' : sous === 'umdp' ? 'C\'est enregistré. Donnez à ' + x.nom + ' son nouveau mot de passe provisoire.' : 'C\'est enregistré.';
+      this.setState({ vue: nouvelUser ? 'users' : 'user', sous: '', mdp: false, u: { ...x, mdp: '' }, users: nouvelUser ? [...st.users, x] : st.users.map((y) => y.id === x.id ? x : y), message: texte });
+    };
+    const prisPar = estChaine && IDS.map((x) => st.pf[x]).find((x) => x.lien && x.id !== g.id && x.dest === g.dest);
+    const continuer = () => {
+      if (sous && (estUser || estCompte)) return enregistrerUser();
+      if (estChaine && !g.lien) { const x = { ...g, lien: true, compte: PF[g.id].compte }; return this.setState({ c: x, pf: { ...st.pf, [g.id]: x }, message: g.nom + (g.id === 'tt' ? ' est activé.' : ' est connecté.') + ' Vous pouvez le choisir dans vos types de live.' }); }
+      if (estChaine && sous) {
+        if (sous === 'dest' && prisPar) return this.setState({ erreur: 'dest' });
+        return this.setState({ sous: '', pf: { ...st.pf, [g.id]: g }, message: 'C\'est enregistré.' });
+      }
+      if (estVmix && sous === 'vlien') return retour();
+      if (estVmix && sous) return /^\d+$/.test(g.port.trim()) && +g.port > 0 && +g.port < 65536 ? this.setState({ sous: '', mdp: false, message: 'C\'est enregistré.' }) : this.setState({ erreur: 'port' });
+      if (estVmix) return this.setState({ message: absent ? '' : 'Tout fonctionne : l\'ordinateur et vMix répondent.', erreur: absent ? 'vmix' : '' });
+      if (sous) {
+        const erreur = erreurDe([sous]);
+        if (erreur) return this.setState({ erreur });
+        if (estPrep) return this.setState({ sous: '', erreur: '' });
+        if (estModif) return this.setState({ sous: '', mdp: false, ...(st.direct ? { vue: 'accueil', direct: false } : {}), lives: st.lives.map((x) => x.id === g.id ? g : x), message: 'C\'est enregistré.' });
+        return this.setState({ sous: '', types: stocke ? st.types.map((x) => x.id === g.id ? g : x) : [...st.types, g], message: 'C\'est enregistré. Les prochains lives « ' + g.nom + ' » utiliseront ces réglages.' });
+      }
+      if (!estPrep) return retour();
+      const erreur = erreurDe([['titre'], ['date'], ['titre', 'date', 'ou']][et - 1]);
+      if (erreur) return this.setState(et === 3 ? { sous: erreur, avant: f, erreur } : { erreur });
+      if (et < 3) return this.setState({ etape: et + 1, erreur: '', brouillon: true, message: '' });
+      fin();
+    };
+    const retour = () => {
+      if (estCompte || nouvelUser) return this.setState({ vue: estCompte ? 'param' : 'users', sous: '', erreur: '', message: '', mdp: false, k: { actuel: '', mdp: '' } });
+      if (estModif && st.direct) return this.setState({ vue: 'accueil', direct: false, sous: '', mdp: false, erreur: '' });
+      if (sous && (stocke || !estType)) return this.setState({ sous: '', mdp: false, [this.cle()]: st.avant || g, erreur: '' });
+      if (estPrep && et > 1) return this.setState({ etape: et - 1, erreur: '', message: '' });
+      this.setState({ vue: estType ? 'types' : estUser ? 'users' : estChaine ? 'chaines' : estVmix ? 'param' : st.origine, sous: '', erreur: '', message: '' });
+    };
+    const s = {};
+    ['identifiant', 'mdp', 'actuel', 'nom', 'jour', 'titre', 'desc', 'date', 'heure', 'video', 'audio', 'cam', 'trans', 'yt', 'dest', 'port', 'mdpVmix', 'adresse', 'cleTt'].forEach((k) => { s[k] = (ev) => this.maj({ [k]: ev.target.value }); });
+    const pct = Math.round(st.pos / DUREE_VIDEO * 100);
+    return {
+      estConnexion: st.vue === 'connexion', estApp: st.vue !== 'connexion', estAccueil: st.vue === 'accueil', estForm: estPrep || estModif || estType || estUser || estCompte || estChaine || estVmix, estChaines: st.vue === 'chaines', estTypes: st.vue === 'types', estUsers: st.vue === 'users', estType, estParam: st.vue === 'param', estListe: st.vue === 'liste',
+      connecter: (ev) => { ev.preventDefault(); this.aller('accueil'); }, deconnecter: () => this.garde(() => this.setState({ dlg: 'sortir' })),
+      typeMdp: st.mdp ? 'text' : 'password', texteMdp: st.mdp ? 'Cacher le mot de passe' : 'Afficher le mot de passe', voirMdp: () => this.setState({ mdp: !st.mdp }),
+      menu: [['accueil', 'Accueil', 'M3 11l9-8 9 8v10h-6v-6H9v6H3z'], ['liste', 'Lives prévus', 'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5'], ['param', 'Paramètres', 'M4 7h8M20 7h-1M4 17h1M12 17h8M15.500 4v6M8.500 14v6']].map(([v, nom, icone]) => ({ v, nom, icone, on: st.vue === v || (v === 'param' && ['type', 'types', 'user', 'users', 'compte', 'chaines', 'chaine', 'vmix'].includes(st.vue)) || ((estModif || estPrep) && v === st.origine) })).map(({ v, nom, icone, on }) => ({ nom, icone, courant: on ? 'page' : 'false', bg: on ? '#0B5C8E' : '#E3EBF1', fg: on ? '#FFFFFF' : '#14283A', aller: () => this.aller(v) })),
+      message: st.message, aMessage: !!st.message, retourLive: enCours && st.vue !== 'accueil', allerAccueil: () => this.aller('accueil'),
+      auRepos: !enCours, enCours, phaseIntro: p === 'intro', phaseLive: p === 'live', pcAbsent: absent,
+      aProchain: !!pr, aucunLive: !pr, prochain: pr ? { affiche: pr.affiche, aAffiche: !!pr.affiche, ajuste: ajuste(pr), titre: pr.titre, quand: maj1(this.quand(pr)), resume: resume(pr), modifier: () => this.modifier(pr, 'accueil') } : {},
+      fondDepart: absent ? '#D3DEE7' : '#0B5C8E', texteDepart: absent ? '#43586A' : '#FFFFFF',
+      plusieurs: liste.length > 1, texteVoirListe: 'Voir les ' + liste.length + ' lives prévus', voirListe: () => this.aller('liste'),
+      demanderDepart: () => { if (ouDe(pr).length) return this.setState({ dlg: 'depart', cible: pr }); this.modifier(pr, 'accueil'); this.setState({ sous: 'ou', avant: pr, direct: true, erreur: 'ou' }); }, demanderArret: () => this.setState({ dlg: 'arret' }),
+      bandeau, actif: a, reste: mmss(DUREE_VIDEO - st.pos), pct, pctCss: pct + '%', duree: hms(st.sec), passer: () => this.setState({ phase: 'live', sec: 0 }), etats,
+      g, s, etape: et, aEtapes: et >= 1 && et <= 3, barres: [1, 2, 3].map((n) => ({ bg: n <= et ? '#0B5C8E' : '#C3D0DB' })),
+      titreForm: estChaine ? ({ dest: 'Sortie de vMix', enfants: 'Vidéos pour enfants' }[sous] || g.nom) : estVmix ? ({ vport: 'Réglages de vMix', vlien: 'Relier un ordinateur' }[sous] || 'Ordinateur et vMix') : estCompte ? 'Changer mon mot de passe' : estUser ? (nouvelUser ? 'Nouvel utilisateur' : sous ? { unom: 'Nom', uident: 'Identifiant', urole: 'Rôle', umdp: 'Nouveau mot de passe' }[sous] : g.nom) : sous ? (estType && !stocke ? 'Nouveau type de live' : { nom: 'Nom et titre', titre: 'Titre du live', type: 'Type de live', date: 'Jour et heure', video: 'Vidéo au début du live', jour: 'Jour et heure habituels', detail: 'Description et visibilité', ou: 'Où diffuser', affiche: 'Affiche', codes: 'Préparer TikTok' }[sous]) : estType ? 'Type « ' + g.nom + ' »' : estModif ? g.titre : ['', 'Quel live préparez-vous ?', 'Quel jour, à quelle heure ?', 'Vérifiez avant de valider'][et],
+      ...((t) => ({ aSousTitre: !!t, sousTitre: t }))(estChaine ? (sous ? 'Pour ' + g.nom + '.' : g.lien ? '' : 'Pas encore ' + (g.id === 'tt' ? 'activé.' : 'connecté.')) : estVmix ? (sous ? '' : st.erreur === 'vmix' ? 'Toujours pas de réponse. Vérifiez que l\'ordinateur est allumé et que vMix est ouvert.' : absent ? 'L\'ordinateur de la chapelle ne répond pas.' : 'L\'ordinateur de la chapelle est connecté.') : sous === 'codes' ? 'Pour « ' + g.titre + ' ».' : estCompte ? '' : estUser ? (nouvelUser ? 'Cette personne pourra se connecter à Régie Live.' : sous ? 'Pour ' + st.avant.nom + '.' : g.moi ? 'C\'est vous. Une autre personne responsable peut changer votre rôle.' : g.role) : estType ? (!stocke ? 'Donnez-lui un nom. Vous réglerez la vidéo juste après.' : sous ? 'Pour tous les prochains lives « ' + stocke.nom + ' ».' : 'Ces réglages seront repris à chaque nouveau live. Les lives déjà prévus ne changent pas.') : sous === 'type' ? 'Les réglages du type choisi remplaceront ceux de ce live.' : sous ? 'Ce changement concerne seulement ce live.' : estModif ? maj1(this.quand(g)) : ''),
+      bType: et === 1 || sous === 'type', bDate: et === 2 || sous === 'date', bNom: sous === 'nom', bJour: sous === 'jour', bRecap: !sous && (et === 3 || !estPrep) && !(estChaine && !g.lien),
+      bAffiche: et === 1 || sous === 'affiche', aAffiche: !!g.affiche, ajuste: ajuste(g), chargerAffiche: (ev) => this.chargerAffiche(ev), retirerAffiche: () => this.maj({ affiche: '', afficheNom: '', cadre: 'entiere' }),
+      texteChoisirAffiche: g.affiche ? 'Choisir une autre image' : 'Choisir une image', aideAffiche: estType ? 'Elle sera proposée pour chaque nouveau live de ce type.' : g.affiche ? 'L\'image est mise à la bonne taille toute seule.' : 'Une photo de votre téléphone ou de votre ordinateur. Sans affiche, YouTube choisit une image tout seul.',
+      errAffiche: st.erreur.startsWith('affiche'), texteErrAffiche: st.erreur === 'afficheLourde' ? 'Cette image est trop lourde (20 Mo maximum). Choisissez-en une autre.' : 'Ce fichier ne s\'ouvre pas comme une image. Choisissez une photo JPG ou PNG.',
+      optCadre: [opt('Affiche entière', 'Rien n\'est coupé, avec des bandes sur les côtés si besoin', g.cadre !== 'remplie', { cadre: 'entiere' }), opt('Remplir tout le cadre', 'Sans bandes, mais les bords peuvent être coupés', g.cadre === 'remplie', { cadre: 'remplie' })],
+      bOu: sous === 'ou', bCodes: sous === 'codes', bDest: sous === 'dest', bEnfants: sous === 'enfants', bPort: sous === 'vport', bLien: sous === 'vlien', bConditions: estChaine && !g.lien,
+      conditions: estChaine ? BESOINS[g.id][0].map((texte) => ({ texte })) : [], noteConditions: estChaine ? BESOINS[g.id][1] : '',
+      errOu: st.erreur === 'ou', errCodes: st.erreur === 'codes', errDest: st.erreur === 'dest', errPort: st.erreur === 'port', texteErrDest: prisPar ? 'La sortie ' + g.dest + ' sert déjà à ' + prisPar.nom + '. Choisissez-en une autre.' : '',
+      texteCle: st.mdp ? 'Cacher' : 'Afficher',
+      optOu: IDS.filter((x) => st.pf[x].lien).map((x) => { const on = (g.ou || []).includes(x); return { ...opt(PF[x].nom, { yt: 'Démarre et s\'arrête tout seul', fb: 'Démarre et s\'arrête tout seul, toujours public', tt: 'À lancer à la main dans TikTok, toujours public' }[x], on, { ou: IDS.filter((y) => y === x ? !on : (g.ou || []).includes(y)) }), fond: on ? '#0B5C8E' : '#FFFFFF', bord: on ? '#0B5C8E' : '#6B7F90', coche: on ? 'M8 14.500l4 4 8-9' : '' }; }),
+      aReglerPf: IDS.some((x) => !st.pf[x].lien), texteARegler: ((ids) => noms(ids) + (ids.length > 1 ? ' ne sont pas encore réglés.' : ' n\'est pas encore réglé.') + ' Allez dans Paramètres, puis Où diffuser.')(IDS.filter((x) => !st.pf[x].lien)),
+      alertePublic: (sous === 'ou' || sous === 'detail' || et === 3) && g.vis !== 'Public' && ouDe(g).includes('yt') && ouDe(g).length > 1, nomsPublics: noms(ouDe(g).filter((x) => x !== 'yt')),
+      optEnfants: [opt('Non', 'Le bon choix pour un culte', g.enfants === 'Non', { enfants: 'Non' }), opt('Oui', 'YouTube coupe alors les commentaires', g.enfants === 'Oui', { enfants: 'Oui' })],
+      chaines: IDS.map((x) => st.pf[x]).map((x) => ({ nom: x.nom, etat: x.lien ? (x.id === 'tt' ? 'Activé' : 'Connecté') : 'Pas encore réglé', bg: x.lien ? '#DDF0E4' : '#E3EBF1', fg: x.lien ? '#124A2B' : '#14283A', mode: x.id === 'tt' ? 'Une personne doit lancer le live dans TikTok' : 'Tout est automatique', bouton: x.lien ? 'Modifier' : 'Régler', aria: (x.lien ? 'Modifier ' : 'Régler ') + x.nom, ouvrir: () => this.setState({ vue: 'chaine', c: { ...x }, sous: '', message: '', erreur: '' }) })),
+      aPreparerTt: !!pr && ouDe(pr).includes('tt') && !codesOk(pr), preparerTt: () => { this.modifier(pr, 'accueil'); this.setState({ sous: 'codes', avant: pr, direct: true, mdp: false }); },
+      aCoupure: enCours && !!st.coupe, nomCoupe: st.coupe ? PF[st.coupe].nom : '', relancer: () => this.setState({ coupe: '', message: PF[st.coupe].nom + ' est relancé.' }),
+      aLancerTt: surYt && ouDe(a).includes('tt') && codesOk(a) && !st.ttFait, ttLance: () => this.setState({ ttFait: true }),
+      bUNom: sous === 'unom' || sous === 'unouveau', bUIdent: sous === 'uident' || sous === 'unouveau', bURole: sous === 'urole' || sous === 'unouveau', bUMdp: sous === 'umdp' || sous === 'unouveau' || estCompte, bActuel: estCompte,
+      errIdent: st.erreur === 'ident', errMdp: st.erreur === 'mdp', errActuel: st.erreur === 'actuel', texteErrIdent: !(g.identifiant || '').trim() ? 'Écrivez un identifiant.' : /\s/.test((g.identifiant || '').trim()) ? 'L\'identifiant ne doit pas contenir d\'espace.' : 'Cet identifiant est déjà utilisé. Choisissez-en un autre.',
+      labMdp: estCompte ? 'Nouveau mot de passe' : 'Mot de passe provisoire', aideMdp: estCompte ? 'Au moins 8 caractères.' : 'Au moins 8 caractères. La personne choisira le sien à sa prochaine connexion.',
+      optRole: ROLES.map(([n, d]) => opt(n, d, g.role === n, { role: n })),
+      users: st.users.map((x) => ({ ...x, aria: 'Modifier ' + x.nom, modifier: () => this.setState({ vue: 'user', sous: '', u: { ...x, mdp: '' }, message: '', erreur: '', mdp: false }) })),
+      ajouterUser: () => { const u = { id: 0, nom: '', identifiant: '', role: 'Équipe de régie', mdp: '' }; this.setState({ vue: 'user', sous: 'unouveau', u, avant: u, message: '', erreur: '', mdp: false }); },
+      allerParam: () => this.aller('param'),
+      rubriques: [
+        { nom: 'Types de live', aide: st.types.map((t) => t.nom).join(', '), icone: 'M3 6h12v12H3zM15 10.500l6-3.500v10l-6-3.500', ouvrir: () => this.aller('types') },
+        { nom: 'Où diffuser', aide: ((ids) => ids.length ? noms(ids) : 'Aucun compte relié')(IDS.filter((x) => st.pf[x].lien)), icone: 'M12 12h.010M8.500 15.500a5 5 0 0 1 0-7M15.500 8.500a5 5 0 0 1 0 7M5.500 18.500a9.200 9.200 0 0 1 0-13M18.500 5.500a9.200 9.200 0 0 1 0 13', ouvrir: () => this.aller('chaines') },
+        { nom: 'Ordinateur et vMix', aide: absent ? 'Ne répond pas' : 'Connecté', icone: 'M3 5h18v12H3zM8 21h8M12 17v4', ouvrir: () => this.aller('vmix') },
+        { nom: 'Utilisateurs', aide: st.users.length + (st.users.length > 1 ? ' personnes peuvent' : ' personne peut') + ' se connecter', icone: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.800 3.500 5.500', ouvrir: () => this.aller('users') },
+        { nom: 'Mon mot de passe', aide: 'Changer le mot de passe de votre compte', icone: 'M5 11h14v10H5zM8 11V7.500a4 4 0 0 1 8 0V11M12 15v2', ouvrir: () => { const k = { actuel: '', mdp: '' }; this.setState({ vue: 'compte', sous: 'compte', k, avant: k, message: '', erreur: '', mdp: false }); } }
+      ], bTitre: et === 1 || sous === 'nom' || sous === 'titre', bDetail: sous === 'detail', bIntro: sous === 'video',
+      aChoixQuand: !estModif && !bloque, noteQuand: !estModif && bloque, texteNoteQuand: enCours ? 'Un live est déjà en cours. Vous pouvez programmer celui-ci pour plus tard.' : "L'ordinateur de la chapelle ne répond pas. Vous pouvez programmer ce live pour plus tard.",
+      aRetour: true, retour, texteRetour: st.direct && estModif ? "Retour à l'accueil" : estCompte || (estVmix && !sous) ? 'Retour aux paramètres' : estChaine && !sous ? 'Retour à « Où diffuser »' : sous ? (nouvelUser ? 'Retour aux utilisateurs' : estType && !stocke ? 'Retour aux types de live' : 'Retour sans changer') : et > 1 ? 'Étape précédente' : estType ? 'Retour aux types de live' : estUser ? 'Retour aux utilisateurs' : st.origine === 'param' ? 'Retour aux paramètres' : st.origine === 'accueil' ? "Retour à l'accueil" : 'Retour aux lives prévus',
+      aRecommencer: et > 0 && st.brouillon, recommencer: () => this.setState({ ...this.vierge(), message: '', erreur: '' }),
+      labTitre: estType ? 'Titre proposé' : 'Titre du live', aideTitre: estType ? 'Vous pourrez le changer pour chaque live.' : 'C\'est le nom que le public verra.',
+      errNom: st.erreur === 'nom', errTitre: st.erreur === 'titre', errDate: st.erreur === 'date', texteErrDate: g.date && g.date < AUJOURDHUI ? 'Ce jour est déjà passé. Choisissez un autre jour.' : 'Choisissez un jour et une heure.',
+      programme: prog, quandForm: this.quand(g),
+      optType: st.types.map((t) => ({ ...opt(t.nom, t.intro ? 'Vidéo : ' + t.video : 'Sans vidéo au début', g.type === t.id, {}), choisir: () => this.choisirType(t) })),
+      types: st.types.map((t) => ({ ...t, txtVideo: t.intro ? t.video : 'aucune', txtQuand: (t.jour === '' ? 'Pas de jour fixe' : JOURS[Number(t.jour)] + ' à ' + t.heure.replace(':', ' h ')) + ', ' + t.vis.toLowerCase(), aria: 'Modifier le type ' + t.nom, modifier: () => this.setState({ vue: 'type', sous: '', t: { ...t }, message: '', erreur: '' }) })),
+      ajouterType: () => { const t = { ...REGLAGES, id: 't' + Date.now(), nom: '', jour: '' }; this.setState({ vue: 'type', sous: 'nom', t, avant: t, message: '', erreur: '' }); },
+      supprimable: !sous && (estModif || (estChaine && g.lien) || (estUser && !g.moi) || (estType && !g.defaut)), texteSuppr: estModif ? 'Annuler ce live' : estChaine ? (g.id === 'tt' ? 'Désactiver TikTok' : 'Déconnecter ' + g.nom) : estUser ? 'Supprimer cet utilisateur' : 'Supprimer ce type de live', demanderSuppr: () => this.setState(estModif ? { dlg: 'annuler', cible: g } : { dlg: estUser ? 'user' : estChaine ? 'chaine' : 'type' }),
+      optVis: [['Public', 'Tout le monde peut le trouver sur YouTube'], ['Non répertorié', 'Seulement les personnes qui ont le lien'], ['Privé', 'Seulement vous, idéal pour un essai']].map(([n, d]) => opt(n, d, g.vis === n, { vis: n })),
+      optQuand: [opt('À une date précise', 'Le live démarre tout seul', prog, { maintenant: false }), opt('Tout de suite', 'Vous le lancez à l\'étape suivante', !prog, { maintenant: true })],
+      optIntro: [opt("Oui, commencer par une vidéo", 'Puis passer à la chapelle automatiquement', g.intro, { intro: true }), opt('Non, montrer la chapelle directement', 'Sans vidéo avant', !g.intro, { intro: false })],
+      recap: (estChaine ? { yt: [['Chaîne', g.compte, ''], ['Sortie de vMix', 'Sortie ' + g.dest, 'dest'], ['Vidéos pour enfants', g.enfants, 'enfants']], fb: [['Page', g.compte, ''], ['Sortie de vMix', 'Sortie ' + g.dest, 'dest'], ['Rediffusion', 'Effacée par Facebook après 30 jours', '']], tt: [['Démarrage', 'À la main, dans TikTok', ''], ['Codes', 'À coller avant chaque live', ''], ['Sortie de vMix', 'Sortie ' + g.dest, 'dest'], ['Image', 'En hauteur : à régler une fois dans vMix', '']] }[g.id]
+        : estVmix ? [['Ordinateur relié', 'Ordinateur de la chapelle', 'vlien'], ['Port de vMix', g.port, 'vport'], ['Mot de passe de vMix', g.mdpVmix ? 'Caché' : 'Aucun', 'vport'], ['Vidéos et images trouvées', absent ? 'Inconnu' : '5', '']]
+        : estCompte ? [] : estUser ? [['Nom', g.nom, 'unom'], ['Identifiant', g.identifiant, 'uident'], ['Rôle', g.role, 'urole'], ['Mot de passe', 'Caché', 'umdp']] : estType ? [['Nom', g.nom, 'nom'], ['Vidéo au début', g.intro ? g.video + ', puis ' + g.cam : 'Pas de vidéo', 'video'], ['Jour et heure habituels', (g.jour === '' ? 'Pas de jour fixe' : JOURS[Number(g.jour)]) + ', ' + g.heure.replace(':', ' h '), 'jour'], ['Où diffuser', noms(ouDe(g)), 'ou'], ['Titre proposé', g.titre || 'Aucun', 'nom'], ['Affiche', g.afficheNom || 'Aucune', 'affiche'], ['Visible sur YouTube', g.vis, 'detail'], ['Description', g.desc || 'Aucune', 'detail']] : [['Type de live', g.typeNom, 'type'], ['Titre', g.titre, 'titre'], ['Affiche', g.afficheNom || 'Aucune', 'affiche'], ['Démarrage', prog ? maj1(this.quand(g)) : 'Tout de suite', 'date'], ['Vidéo au début', g.intro ? g.video + ', puis ' + g.cam : 'Pas de vidéo', 'video'], ['Où diffuser', noms(ouDe(g)), 'ou'], ...(ouDe(g).includes('tt') ? [['Codes TikTok', codesOk(g) ? 'Prêts' : 'À coller avant le live', 'codes']] : []), ['Visible sur YouTube', g.vis, 'detail'], ['Description', g.desc || 'Aucune', 'detail']]).map(([nom, val, n]) => ({ nom, val, permis: !!n && !(estUser && g.moi && (n === 'urole' || n === 'umdp')), aria: 'Changer : ' + nom, changer: () => this.ouvrir(n) })),
+      texteSuivant: estChaine && !g.lien ? (g.id === 'tt' ? 'Activer TikTok' : 'Connecter ' + g.nom) : estVmix && !sous ? 'Vérifier la liaison' : sous === 'vlien' ? 'Terminé' : sous ? (estPrep ? 'Valider' : nouvelUser ? 'Ajouter cette personne' : 'Enregistrer') : !estPrep ? 'Terminé' : et < 3 ? 'Continuer' : prog ? 'Enregistrer le live' : 'Démarrer le live',
+      suivant: continuer,
+      liste, nouveau: () => this.nouveau(st.vue), nouveauPlus: () => this.nouveau(estModif ? st.origine : ['accueil', 'liste'].includes(st.vue) ? st.vue : 'param'), aPlus: !estPrep,
+      aDialogue: !!st.dlg, dlg: dlgs[st.dlg] || {}, fermer: () => this.setState({ dlg: null }), refNon: this.refNon, refRacine: this.refRacine,
+      toucheDialogue: (ev) => { if (ev.key === 'Escape') this.setState({ dlg: null }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

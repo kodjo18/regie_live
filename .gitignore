@@ -1,0 +1,48 @@
+# --- Données de l'église et secrets : ne jamais les envoyer ---
+# Base, affiches, clé de chiffrement, code d'installation (données réelles et d'essai)
+/donnees*/
+/sauvegardes/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+cle-secrete
+code-installation.txt
+
+# Accès Google téléchargé (fichier JSON secret)
+client_secret*.json
+credentials*.json
+
+# Réglages privés et certificats
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# --- Fichiers fabriqués : on les refait avec npm ---
+# npm install
+node_modules/
+# npm run build
+/web/dist/
+# npm run programme (RegieLive.exe, environ 100 Mo)
+/programme/
+*.exe
+
+# --- Fichiers temporaires ---
+.vite/
+coverage/
+*.tsbuildinfo
+*.log
+*.tmp
+
+# --- Ordinateur et éditeurs ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json
